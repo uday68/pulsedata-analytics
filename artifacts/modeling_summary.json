@@ -1,0 +1,52 @@
+{
+  "rf_cv_roc_auc": 0.8038,
+  "rf_cv_f1": 0.365,
+  "logreg_cv_roc_auc": 0.8074,
+  "logreg_cv_f1": 0.3463,
+  "feature_importances": {
+    "engagement_score": 0.318,
+    "ticket_rate_per_month": 0.2325,
+    "support_tickets": 0.1661,
+    "tenure_months": 0.0964,
+    "avg_latency_ms": 0.0941,
+    "sessions_30d": 0.0327,
+    "spend_per_session": 0.0302,
+    "monthly_spend": 0.03
+  },
+  "silhouette_score": 0.2095,
+  "cluster_profiles": [
+    {
+      "segment_id": 0,
+      "customers": 147001,
+      "avg_spend": 108.32,
+      "avg_tenure": 43.1,
+      "avg_tickets": 2.15,
+      "churn_rate": 0.0917
+    },
+    {
+      "segment_id": 1,
+      "customers": 117592,
+      "avg_spend": 123.68,
+      "avg_tenure": 36.9,
+      "avg_tickets": 0.24,
+      "churn_rate": 0.0201
+    },
+    {
+      "segment_id": 2,
+      "customers": 159871,
+      "avg_spend": 108.71,
+      "avg_tenure": 13.5,
+      "avg_tickets": 1.51,
+      "churn_rate": 0.153
+    },
+    {
+      "segment_id": 3,
+      "customers": 75536,
+      "avg_spend": 262.24,
+      "avg_tenure": 29.0,
+      "avg_tickets": 1.51,
+      "churn_rate": 0.0956
+    }
+  ],
+  "scored_rows": 500000
+}

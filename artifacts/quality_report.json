@@ -1,0 +1,9 @@
+{
+  "raw_crm_rows": 507500,
+  "raw_ops_rows": 500000,
+  "duplicates_removed": 7500,
+  "missing_values_imputed": 65180,
+  "outliers_capped": 19645,
+  "clean_rows": 500000,
+  "churn_rate": 0.0951
+}
