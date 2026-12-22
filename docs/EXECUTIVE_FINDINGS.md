@@ -22,6 +22,14 @@
 | Segment 2 | 159,871 | $108.71 | 13.5 mo | 1.51 | 15.3% |
 | Segment 3 | 75,536 | $262.24 | 29.0 mo | 1.51 | 9.6% |
 
-## 4. Recommended Actions for Cross-Functional Teams
-- **Support & Success:** Proactively flag accounts with elevated `ticket_rate_per_month` and rising `support_tickets` for early outreach.
+## 4. SQL Structured & Unstructured Feature Store
+- **SQLite Analytical Views (CTEs & Window Functions):** Indexed **25,000** structured + unstructured support records; flagged **2,509** escalation notes (`top_risk_region=latam`).
+
+## 5. Graph ML Entity-Network Fraud & Fairness Ablation
+- **Tabular Baseline vs. Graph ML (4,000 entity transactions):** ROC-AUC **0.7054 -> 0.7712** (`+0.0658`), PR-AUC **0.3531 -> 0.5723** (`+0.2192`).
+- **Latency, Fairness & Recommendations:** Batch scoring latency **24.40 ms**, Regional Accuracy Gap **3.69%**, Product Recommendation Hit-Rate@2 **98.7%**.
+
+## 6. Recommended Actions for Cross-Functional Teams
+- **Risk & Fraud Operations:** Prioritize shared-device and high-dispute seller graph neighborhoods, which yield a clear PR-AUC gain over isolated transaction features.
+- **Support & Success:** Proactively flag accounts with elevated `ticket_rate_per_month` and SQL-flagged dispute notes for early outreach.
 - **Product & Engineering:** Prioritize latency optimization (`avg_latency_ms`) and onboarding engagement (`engagement_score`) for newer cohorts.

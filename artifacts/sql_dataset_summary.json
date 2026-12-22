@@ -1,0 +1,6 @@
+{
+  "total_sql_rows": 25000,
+  "high_risk_note_rows": 2509,
+  "avg_region_churn_rate": 0.0943,
+  "top_risk_region": "latam"
+}

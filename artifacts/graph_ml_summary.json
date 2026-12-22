@@ -1,0 +1,15 @@
+{
+  "transactions_evaluated": 4000,
+  "fraud_rate": 0.1575,
+  "tabular_roc_auc": 0.7054,
+  "tabular_pr_auc": 0.3531,
+  "tabular_f1": 0.3485,
+  "graph_ml_roc_auc": 0.7712,
+  "graph_ml_pr_auc": 0.5723,
+  "graph_ml_f1": 0.5337,
+  "roc_auc_lift": 0.0658,
+  "pr_auc_lift": 0.2192,
+  "scoring_latency_ms": 24.4,
+  "fairness_max_accuracy_gap": 0.0369,
+  "recommendation_hit_rate_at_2": 0.9867
+}

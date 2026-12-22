@@ -101,8 +101,13 @@ def build_plotly_figures(modeling: ModelingResults) -> dict[str, Any]:
     }
 
 
-def render_executive_findings(quality: QualityReport, modeling: ModelingResults) -> str:
-    """Produces a plain-language stakeholder report summarizing ETL hygiene and ML insights."""
+def render_executive_findings(
+    quality: QualityReport,
+    modeling: ModelingResults,
+    sql_summary: Any = None,
+    graph_ml: Any = None,
+) -> str:
+    """Produces a plain-language stakeholder report summarizing ETL hygiene, ML, SQL, and Graph ML insights."""
     top_features = list(modeling.feature_importances.items())[:3]
     top_lines = "\n".join(f"- **{name}** (importance `{score:.3f}`)" for name, score in top_features)
     seg_lines = "\n".join(
@@ -111,29 +116,53 @@ def render_executive_findings(quality: QualityReport, modeling: ModelingResults)
         for s in modeling.cluster_profiles
     )
 
-    return "\n".join(
+    sections = [
+        "# PulseData Analytics — Executive Findings Report",
+        "",
+        "## 1. Data Pipeline & Hygiene Summary",
+        f"- **Clean Unified Dataset:** **{quality.clean_rows:,} records** joined from CRM profiles ({quality.raw_crm_rows:,} raw) and operational telemetry ({quality.raw_ops_rows:,} raw).",
+        f"- **Automated Cleaning:** Removed **{quality.duplicates_removed:,}** duplicate records, imputed **{quality.missing_values_imputed:,}** missing fields, and capped **{quality.outliers_capped:,}** extreme outlier values.",
+        f"- **Baseline Churn Rate:** **{quality.churn_rate * 100:.2f}%** across active accounts.",
+        "",
+        "## 2. Predictive Churn Modeling (Stratified Cross-Validation)",
+        f"- **Random Forest Classifier:** ROC-AUC **{modeling.rf_cv_roc_auc:.4f}**, F1 **{modeling.rf_cv_f1:.4f}**",
+        f"- **Logistic Regression Baseline:** ROC-AUC **{modeling.logreg_cv_roc_auc:.4f}**, F1 **{modeling.logreg_cv_f1:.4f}**",
+        "",
+        "### Top Churn Drivers",
+        top_lines,
+        "",
+        f"## 3. Customer Segmentation (K-Means, Silhouette Score: {modeling.silhouette_score:.3f})",
+        "| Segment | Customers | Avg Monthly Spend | Avg Tenure | Avg Support Tickets | Churn Rate |",
+        "|---|---:|---:|---:|---:|---:|",
+        seg_lines,
+    ]
+
+    if sql_summary is not None:
+        sections.extend(
+            [
+                "",
+                "## 4. SQL Structured & Unstructured Feature Store",
+                f"- **SQLite Analytical Views (CTEs & Window Functions):** Indexed **{sql_summary.total_sql_rows:,}** structured + unstructured support records; flagged **{sql_summary.high_risk_note_rows:,}** escalation notes (`top_risk_region={sql_summary.top_risk_region}`).",
+            ]
+        )
+
+    if graph_ml is not None:
+        sections.extend(
+            [
+                "",
+                "## 5. Graph ML Entity-Network Fraud & Fairness Ablation",
+                f"- **Tabular Baseline vs. Graph ML ({graph_ml.transactions_evaluated:,} entity transactions):** ROC-AUC **{graph_ml.tabular_roc_auc:.4f} -> {graph_ml.graph_ml_roc_auc:.4f}** (`+{graph_ml.roc_auc_lift:.4f}`), PR-AUC **{graph_ml.tabular_pr_auc:.4f} -> {graph_ml.graph_ml_pr_auc:.4f}** (`+{graph_ml.pr_auc_lift:.4f}`).",
+                f"- **Latency, Fairness & Recommendations:** Batch scoring latency **{graph_ml.scoring_latency_ms:.2f} ms**, Regional Accuracy Gap **{graph_ml.fairness_max_accuracy_gap * 100:.2f}%**, Product Recommendation Hit-Rate@2 **{graph_ml.recommendation_hit_rate_at_2 * 100:.1f}%**.",
+            ]
+        )
+
+    sections.extend(
         [
-            "# PulseData Analytics — Executive Findings Report",
             "",
-            "## 1. Data Pipeline & Hygiene Summary",
-            f"- **Clean Unified Dataset:** **{quality.clean_rows:,} records** joined from CRM profiles ({quality.raw_crm_rows:,} raw) and operational telemetry ({quality.raw_ops_rows:,} raw).",
-            f"- **Automated Cleaning:** Removed **{quality.duplicates_removed:,}** duplicate records, imputed **{quality.missing_values_imputed:,}** missing fields, and capped **{quality.outliers_capped:,}** extreme outlier values.",
-            f"- **Baseline Churn Rate:** **{quality.churn_rate * 100:.2f}%** across active accounts.",
-            "",
-            "## 2. Predictive Churn Modeling (Stratified Cross-Validation)",
-            f"- **Random Forest Classifier:** ROC-AUC **{modeling.rf_cv_roc_auc:.4f}**, F1 **{modeling.rf_cv_f1:.4f}**",
-            f"- **Logistic Regression Baseline:** ROC-AUC **{modeling.logreg_cv_roc_auc:.4f}**, F1 **{modeling.logreg_cv_f1:.4f}**",
-            "",
-            "### Top Churn Drivers",
-            top_lines,
-            "",
-            f"## 3. Customer Segmentation (K-Means, Silhouette Score: {modeling.silhouette_score:.3f})",
-            "| Segment | Customers | Avg Monthly Spend | Avg Tenure | Avg Support Tickets | Churn Rate |",
-            "|---|---:|---:|---:|---:|---:|",
-            seg_lines,
-            "",
-            "## 4. Recommended Actions for Cross-Functional Teams",
-            "- **Support & Success:** Proactively flag accounts with elevated `ticket_rate_per_month` and rising `support_tickets` for early outreach.",
+            "## 6. Recommended Actions for Cross-Functional Teams",
+            "- **Risk & Fraud Operations:** Prioritize shared-device and high-dispute seller graph neighborhoods, which yield a clear PR-AUC gain over isolated transaction features.",
+            "- **Support & Success:** Proactively flag accounts with elevated `ticket_rate_per_month` and SQL-flagged dispute notes for early outreach.",
             "- **Product & Engineering:** Prioritize latency optimization (`avg_latency_ms`) and onboarding engagement (`engagement_score`) for newer cohorts.",
         ]
-    ) + "\n"
+    )
+    return "\n".join(sections) + "\n"
